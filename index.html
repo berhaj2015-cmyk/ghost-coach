@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ghost Coach - Elite AI soccer match film analysis, tactical opposition scouting, and recruitment resume portfolio for competitive players.">
+    <title>Ghost Coach // Elite Soccer Analytics & Scouting Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for professional HUD icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col antialiased selection:bg-green-500 selection:text-black">
+
+    <!-- HEADER / NAVIGATION HUB -->
+    <header class="sticky top-0 z-40 border-b border-gray-800 bg-gray-950/70 backdrop-blur px-6 py-4 flex flex-col xl:flex-row justify-between items-center gap-4">
+        <!-- Logo and System Status -->
+        <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-3.5 h-3.5 rounded-full bg-neon-green animate-pulse border border-green-400/50"></div>
+                <h1 class="text-2xl font-black font-hud uppercase tracking-wider text-white">
+                    GHOST<span class="text-neon-green">COACH</span>
+                </h1>
+                <span class="text-xs border border-green-500/30 bg-green-500/10 text-neon-green px-2.5 py-0.5 rounded font-hud font-bold">
+                    V1.1 PRO
+                </span>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-xs text-gray-500 font-hud border-l border-gray-800 pl-4">
+                <span>SYSTEM: <span class="text-green-400">ONLINE</span></span>
+                <span class="mx-1.5">•</span>
+                <span>LOCAL PROCESSING: <span class="text-green-400">ACTIVE</span></span>
+            </div>
+        </div>
+
+        <!-- Gamification XP / Level HUD -->
+        <div class="flex items-center gap-4 bg-gray-900/40 border border-gray-800/80 px-4 py-2 rounded-xl text-sm font-hud" id="xp-tracker-hud">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-ranking-star text-neon-green"></i>
+                <span class="text-gray-400">RANK:</span>
+                <select id="hud-level-select" onchange="overrideRankLevelHeader(this)" class="bg-green-950/60 border border-green-500/30 text-neon-green text-xs font-bold px-2 py-1.5 rounded cursor-pointer focus:outline-none focus:border-neon-green hover:border-green-500/60 transition-colors">
+                    <option value="1" class="bg-gray-950 text-white">LVL 1</option>
+                    <option value="2" class="bg-gray-950 text-white">LVL 2</option>
+                    <option value="3" class="bg-gray-950 text-white">LVL 3</option>
+                    <option value="4" class="bg-gray-950 text-white">LVL 4 (MAX)</option>
+                </select>
+            </div>
+            <div class="flex flex-col gap-1 w-28 sm:w-44">
+                <div class="flex justify-between text-[10px] text-gray-400">
+                    <span id="hud-xp-text">0 / 300 XP</span>
+                    <span id="hud-xp-percent">0%</span>
+                </div>
+                <div class="w-full bg-gray-950 h-2 rounded-full overflow-hidden border border-gray-800">
+                    <div id="hud-xp-bar" class="bg-neon-green h-full w-0 transition-all duration-500"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Buttons Navigation Dropdown -->
+        <nav class="relative font-hud text-xs sm:text-sm z-50" id="nav-dropdown-container">
+            <button id="nav-dropdown-btn" onclick="toggleNavDropdown(event)" class="flex items-center justify-between gap-3 px-5 py-3 rounded-xl border border-gray-800 bg-gray-950 text-white hover:border-green-500/60 shadow-lg shadow-black/80 transition-all select-none min-w-[260px] cursor-pointer">
+                <span id="nav-active-item" class="flex items-center gap-2 font-bold text-neon-green">
+                    <i class="fa-solid fa-film"></i>
+                    <span>1. FILM ANALYZER</span>
+                </span>
+                <i class="fa-solid fa-chevron-down text-gray-500 text-xs transition-transform duration-250" id="nav-dropdown-arrow"></i>
+            </button>
+            <!-- Dropdown Menu -->
+            <div id="nav-dropdown-menu" class="absolute right-0 mt-2 w-72 origin-top-right rounded-xl hud-panel p-1.5 shadow-2xl focus:outline-none hidden transition-all duration-200 opacity-0 scale-95 flex flex-col gap-1 z-50">
+                <button onclick="switchTab('video')" id="btn-video" class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-left text-black font-extrabold bg-neon-green transition-all w-full cursor-pointer">
+                    <i class="fa-solid fa-film"></i>
+                    <span>1. FILM ANALYZER</span>
+                </button>
+                <button onclick="switchTab('scout')" id="btn-scout" class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-left text-gray-400 hover:text-white transition-all w-full cursor-pointer">
+                    <i class="fa-solid fa-compass"></i>
+                    <span>2. OPPOSITION BLUEPRINT</span>
+                </button>
+                <button onclick="switchTab('portfolio')" id="btn-portfolio" class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-left text-gray-400 hover:text-white transition-all w-full cursor-pointer">
+                    <i class="fa-solid fa-id-card"></i>
+                    <span>3. PRO RECRUIT PORTFOLIO</span>
+                </button>
+                <button onclick="switchTab('roster')" id="btn-roster" class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-left text-gray-400 hover:text-white transition-all w-full cursor-pointer">
+                    <i class="fa-solid fa-users"></i>
+                    <span>4. ROSTER & CO-REPORT</span>
+                </button>
+                <button onclick="switchTab('ranking')" id="btn-ranking" class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-left text-gray-400 hover:text-white transition-all w-full cursor-pointer">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>5. WC 2026 US MATCH DAY</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN DASHBOARD ENVIRONMENT -->
+    <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
+
+        <!-- TAB 1: FILM ANALYZER -->
+        <section id="tab-video" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Side: Telestrator Canvas & Video Control Panel -->
+            <div class="lg:col-span-2 hud-panel rounded-2xl p-5 flex flex-col gap-4 relative">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-800/80 pb-3 gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold font-hud uppercase tracking-wide text-white">Tactical Film Telestrator</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">Pause raw match video to annotate spaces, player motion, and tactical zones.</p>
+                    </div>
+                    <!-- Playback Status -->
+                    <span id="playback-status-badge" class="self-start sm:self-auto text-[10px] font-hud bg-gray-950/80 text-gray-400 px-2.5 py-1 rounded border border-gray-800 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span> PLAYING (CANVAS DRAWS IDLE)
+                    </span>
+                </div>
+                
+                <!-- Video & Drawing Canvas Container -->
+                <div class="relative bg-black rounded-xl aspect-video overflow-hidden border border-gray-800 group shadow-2xl" id="video-container">
+                    <!-- Default Soccer Video File -->
+                    <video id="match-video" class="w-full h-full object-contain" src="https://assets.mixkit.co/videos/preview/mixkit-soccer-player-kicking-a-ball-in-a-stadium-1550-large.mp4" controls crossorigin="anonymous"></video>
+                    
+                    <!-- Drawing Canvas (absolute, pointer events handled in JS) -->
+                    <canvas id="drawing-canvas" class="absolute top-0 left-0 w-full h-full pointer-events-none z-10"></canvas>
+                    
+                    <!-- Overlay Canvas Hint when Paused -->
+                    <div id="canvas-drawing-overlay-hint" class="absolute top-4 left-4 z-20 pointer-events-none bg-black/70 backdrop-blur border border-neon-green/30 px-3 py-1.5 rounded text-xs font-hud text-neon-green opacity-0 transition-opacity duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-pencil animate-bounce"></i>
+                        <span>TEL-ESTRATION ACTIVE (CLICK AND DRAG)</span>
+                    </div>
+                </div>
+
+                <!-- Drawing tools Control Rack -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-950/80 p-4 rounded-xl border border-gray-800/60">
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <span class="text-xs text-gray-500 font-hud tracking-wider mr-1">BRUSH:</span>
+                        
+                        <!-- Tool Selection Buttons -->
+                        <button onclick="setTool('circle')" id="tool-circle" class="telestrator-btn-active px-3 py-2 text-xs rounded-lg border border-gray-800 bg-gray-900 text-gray-300 font-hud flex items-center gap-1.5 transition-all">
+                            <i class="fa-regular fa-circle text-sm"></i> Circle Player
+                        </button>
+                        <button onclick="setTool('arrow')" id="tool-arrow" class="px-3 py-2 text-xs rounded-lg border border-gray-800 bg-gray-900 text-gray-300 font-hud flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-arrow-right text-sm"></i> Arrow
+                        </button>
+                        <button onclick="setTool('freehand')" id="tool-freehand" class="px-3 py-2 text-xs rounded-lg border border-gray-800 bg-gray-900 text-gray-300 font-hud flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-pen-nib text-sm"></i> Freehand
+                        </button>
+                        <button onclick="setTool('text')" id="tool-text" class="px-3 py-2 text-xs rounded-lg border border-gray-800 bg-gray-900 text-gray-300 font-hud flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-font text-sm"></i> Text Note
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-4 md:justify-end">
+                        <!-- Color Selector -->
+                        <div class="flex gap-1.5 items-center bg-gray-900 border border-gray-800 px-2 py-1 rounded-lg">
+                            <span class="text-[10px] text-gray-500 font-hud tracking-widest uppercase mr-1">Color:</span>
+                            <button onclick="setDrawColor('#39FF14')" class="w-5 h-5 rounded-full bg-[#39FF14] border-2 border-white scale-110 active:scale-95 transition-all" id="btn-color-green"></button>
+                            <button onclick="setDrawColor('#ff0055')" class="w-5 h-5 rounded-full bg-[#ff0055] border border-gray-700 active:scale-95 transition-all" id="btn-color-red"></button>
+                            <button onclick="setDrawColor('#00f0ff')" class="w-5 h-5 rounded-full bg-[#00f0ff] border border-gray-700 active:scale-95 transition-all" id="btn-color-cyan"></button>
+                            <button onclick="setDrawColor('#ffdf00')" class="w-5 h-5 rounded-full bg-[#ffdf00] border border-gray-700 active:scale-95 transition-all" id="btn-color-yellow"></button>
+                        </div>
+
+                        <!-- Action Controls -->
+                        <div class="flex gap-2">
+                            <button onclick="undoLastDrawing()" class="px-3 py-2 text-xs rounded-lg border border-gray-800 bg-gray-900 text-gray-400 hover:text-white transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> Undo
+                            </button>
+                            <button onclick="clearCanvas()" class="px-3 py-2 text-xs rounded-lg border border-red-950/60 bg-red-950/20 text-red-400 hover:bg-red-900/20 transition-all flex items-center gap-1">
+                                <i class="fa-regular fa-trash-can"></i> Clear All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video upload section -->
+                <div class="flex flex-col sm:flex-row items-center justify-between border-t border-gray-800/80 pt-3 gap-3">
+                    <span class="text-xs text-gray-500 font-hud"><i class="fa-solid fa-circle-exclamation text-neon-cyan mr-1"></i> SUPPORTED CODECS: MP4, WEBM, OGG</span>
+                    <div class="flex flex-col items-end gap-1">
+                        <input type="file" id="video-upload" accept="video/*" class="hidden" onchange="loadCustomVideo(this)">
+                        <button onclick="document.getElementById('video-upload').click()" class="bg-gray-900 hover:bg-gray-800 text-white font-hud text-xs px-4 py-2.5 rounded-xl border border-gray-800/80 hover:border-gray-700 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up text-neon-green"></i> Upload Your Own Match Film
+                        </button>
+                        <span id="last-video-name-lbl" class="text-[10px] text-gray-500 font-hud"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Match Tagging Log Timeline -->
+            <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4 h-[650px] lg:h-auto">
+                <div class="border-b border-gray-800/80 pb-3 flex justify-between items-center">
+                    <h3 class="text-lg font-bold font-hud uppercase tracking-wide text-white">Live Tagging Ledger</h3>
+                    <span id="ledger-count" class="text-[10px] font-hud bg-green-950/40 text-neon-green border border-green-500/20 px-2 py-0.5 rounded">0 TAGS</span>
+                </div>
+                
+                <!-- Tag Input controls -->
+                <div class="flex flex-col gap-3 bg-gray-950/80 p-4 rounded-xl border border-gray-800/60">
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="tag-type">HIGHLIGHT CATEGORY</label>
+                        <select id="tag-type" class="bg-gray-900 border border-gray-800 text-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-neon-green font-hud">
+                            <option value="⚽ Goal Scored">⚽ Goal Scored</option>
+                            <option value="🎯 Shot on Target">🎯 Shot on Target</option>
+                            <option value="🛡️ Defensive Tackle / Block">🛡️ Defensive Tackle</option>
+                            <option value="👟 Key Pass / Assist">👟 Key Pass / Assist</option>
+                            <option value="⚠️ Tactical Turnover / Loss">⚠️ Turnover / Error</option>
+                            <option value="⭐ Standout Play">⭐ Standout Play</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="tag-desc">PLAY DESCRIPTION</label>
+                        <input type="text" id="tag-desc" placeholder="Brief coach note (e.g. 'Beat wingback 1v1')" class="bg-gray-900 border border-gray-800 text-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green font-inter">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-4 mt-1">
+                        <!-- Current Play time HUD display -->
+                        <div class="flex items-center gap-1.5 text-xs text-gray-400 font-hud">
+                            <i class="fa-regular fa-clock text-neon-green"></i>
+                            <span id="current-play-time">00:00</span>
+                        </div>
+                        <button onclick="addTimestampTag()" class="bg-neon-green hover:bg-green-400 text-black font-hud font-black px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-tag"></i> TAG TIMESTAMP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Timestamps Tag List -->
+                <div class="flex-1 overflow-y-auto bg-gray-950/70 rounded-xl p-3 border border-gray-800/80 flex flex-col gap-2 shadow-inner" id="tag-list">
+                    <!-- Javascript will insert highlight log rows here -->
+                    <div class="text-center text-gray-600 text-xs py-16 font-hud flex flex-col items-center gap-2">
+                        <i class="fa-solid fa-list-check text-2xl text-gray-800"></i>
+                        <span>No highlights logged yet.<br>Play the film and log tactical highlights.</span>
+                    </div>
+                </div>
+
+                <!-- Veo / External Resources Tag Importer Panel -->
+                <div class="bg-gray-950/80 p-4 rounded-xl border border-gray-800/60 flex flex-col gap-2.5">
+                    <h4 class="text-xs font-hud text-neon-cyan uppercase flex items-center justify-between">
+                        <span><i class="fa-solid fa-cloud-arrow-down mr-1"></i> External Stats/Tags Importer</span>
+                        <button onclick="loadSampleVeoData()" class="text-[9px] text-gray-500 hover:text-white bg-gray-900 border border-gray-800 px-2 py-0.5 rounded font-hud">Load Sample Veo Logs</button>
+                    </h4>
+                    <p class="text-[10px] text-gray-400 font-inter">Paste raw event tags from Veo, Hudl, or other cameras to populate your timeline.</p>
+                    <textarea id="external-tags-input" rows="2" placeholder='e.g., [{"time": 12, "tag": "⚽ Goal Scored", "desc": "Free kick"}]' class="bg-gray-900 border border-gray-800 text-white rounded-lg p-2 text-[10px] focus:outline-none focus:border-neon-cyan font-mono"></textarea>
+                    <button onclick="importExternalTags()" class="w-full bg-neon-cyan hover:bg-cyan-400 text-black font-hud font-black py-1.5 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/10">
+                        <i class="fa-solid fa-file-import"></i> IMPORT TAGS INTO LEDGER
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: OPPOSITION BLUEPRINT -->
+        <section id="tab-scout" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Side: Interactive 2D Tactical Field & Presets -->
+            <div class="lg:col-span-2 hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-800/80 pb-3 gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold font-hud uppercase tracking-wide text-white">Interactive Opponent Pitch</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">Drag defense nodes (red) to study gaps. Click presets to load structures.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <!-- Heatmap Overlay Toggle Button -->
+                        <button onclick="toggleHeatmap()" id="btn-heatmap" class="px-3.5 py-1.5 text-xs rounded-lg border border-gray-800 bg-gray-950 text-gray-400 font-hud hover:text-white flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-fire text-orange-500"></i> Show Weakness Heatmap
+                        </button>
+
+                        <div class="flex items-center gap-2 bg-gray-950 border border-gray-800 rounded-lg px-2 py-1">
+                            <label class="text-[10px] text-gray-500 font-hud uppercase font-bold" for="formation-select">Formation:</label>
+                            <select id="formation-select" onchange="updateFormation()" class="bg-gray-900 border-none text-white font-hud text-xs rounded px-2 py-1 focus:outline-none text-neon-green">
+                                <option value="433">4-3-3 Attacking</option>
+                                <option value="442">4-4-2 Flat Block</option>
+                                <option value="352">3-5-2 Wingback Overload</option>
+                                <option value="541">5-4-1 Low Block Defense</option>
+                                <option value="4231">4-2-3-1 Modern Pivot</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2D CSS/SVG Soccer Pitch Layout -->
+                <div class="relative bg-emerald-950 border-4 border-white/20 rounded-2xl aspect-[4/3] max-w-2xl mx-auto w-full overflow-hidden shadow-2xl shadow-black/80 border-box" id="pitch" style="background-image: linear-gradient(to bottom, #064e3b, #022c22);">
+                    <!-- Pitch Markings (Grass Strips) -->
+                    <div class="absolute inset-0 flex flex-col justify-between opacity-10 pointer-events-none">
+                        <div class="h-[10%] bg-white/20 w-full"></div>
+                        <div class="h-[10%] bg-transparent w-full"></div>
+                        <div class="h-[10%] bg-white/20 w-full"></div>
+                        <div class="h-[10%] bg-transparent w-full"></div>
+                        <div class="h-[10%] bg-white/20 w-full"></div>
+                        <div class="h-[10%] bg-transparent w-full"></div>
+                        <div class="h-[10%] bg-white/20 w-full"></div>
+                        <div class="h-[10%] bg-transparent w-full"></div>
+                        <div class="h-[10%] bg-white/20 w-full"></div>
+                        <div class="h-[10%] bg-transparent w-full"></div>
+                    </div>
+
+                    <!-- Center Line and Circles -->
+                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-white/20 pointer-events-none"></div>
+                    <div class="absolute top-1/2 left-1/2 w-24 h-24 border-2 border-white/20 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+                    <div class="absolute top-1/2 left-1/2 w-2 h-2 bg-white/30 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+                    
+                    <!-- Goal Boxes -->
+                    <!-- Top Goal area (we map pitch vertically, top is opponent, bottom is user side) -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-16 border-2 border-t-0 border-white/20 pointer-events-none"></div>
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-6 border-2 border-t-0 border-white/20 pointer-events-none"></div>
+                    
+                    <!-- Bottom Goal area -->
+                    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-16 border-2 border-b-0 border-white/20 pointer-events-none"></div>
+                    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-6 border-2 border-b-0 border-white/20 pointer-events-none"></div>
+
+                    <!-- Corner Arcs -->
+                    <div class="absolute top-0 left-0 w-4 h-4 border-b-2 border-r-2 border-white/20 rounded-br-full pointer-events-none"></div>
+                    <div class="absolute top-0 right-0 w-4 h-4 border-b-2 border-l-2 border-white/20 rounded-bl-full pointer-events-none"></div>
+                    <div class="absolute bottom-0 left-0 w-4 h-4 border-t-2 border-r-2 border-white/20 rounded-tr-full pointer-events-none"></div>
+                    <div class="absolute bottom-0 right-0 w-4 h-4 border-t-2 border-l-2 border-white/20 rounded-tl-full pointer-events-none"></div>
+
+                    <!-- Canvas Heatmap Overlay Layer -->
+                    <canvas id="pitch-heatmap" class="heatmap-overlay absolute inset-0 z-10 w-full h-full hidden"></canvas>
+
+                    <!-- Draggable Player Nodes Layer Container (Populated via JS) -->
+                    <div id="player-nodes-layer" class="absolute inset-0 z-20"></div>
+                </div>
+            </div>
+
+            <!-- Right Side: AI Weakness Analysis & Position Customizer -->
+            <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                <div class="border-b border-gray-800/80 pb-3 flex justify-between items-center">
+                    <h3 class="text-lg font-bold font-hud uppercase tracking-wide text-white">Strategic Analyzer</h3>
+                    
+                    <!-- Positional Filter Switcher -->
+                    <div class="flex items-center gap-1.5 bg-gray-950 border border-gray-800 rounded-lg p-1">
+                        <select id="user-position-select" onchange="updateScoutingAdvice()" class="bg-transparent border-none text-[11px] font-hud text-gray-300 font-bold focus:outline-none focus:ring-0 cursor-pointer text-neon-green">
+                            <option value="forward">🎯 Forward</option>
+                            <option value="midfield">🎯 Midfielder</option>
+                            <option value="defender">🎯 Defender</option>
+                            <option value="goalkeeper">🎯 Goalkeeper</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Matchup Profile Config Form -->
+                <div class="bg-gray-950/60 p-4 rounded-xl border border-gray-800/60 flex flex-col gap-3">
+                    <h4 class="text-xs font-hud text-neon-green uppercase flex items-center gap-1.5"><i class="fa-solid fa-shield-halved"></i> Match Matchup Profile</h4>
+                    
+                    <!-- Our Team Info -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-3 border-b border-gray-900/30 pb-0.5 text-[9px] text-gray-500 font-hud uppercase">Our Team Profile</div>
+                        <div class="flex flex-col gap-0.5 col-span-2">
+                            <input type="text" id="setup-our-name" placeholder="Our Team Name" value="Apex Athletic" oninput="saveMatchupSetup()" class="bg-gray-900 border border-gray-800 text-white rounded px-2.5 py-1 text-[11px] focus:outline-none focus:border-neon-green font-inter">
+                        </div>
+                        <div class="flex flex-col gap-0.5">
+                            <input type="text" id="setup-our-state" placeholder="State" value="CA" oninput="saveMatchupSetup()" class="bg-gray-900 border border-gray-800 text-white rounded px-2.5 py-1 text-[11px] focus:outline-none focus:border-neon-green font-hud text-center">
+                        </div>
+                    </div>
+
+                    <!-- Opponent Info -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-3 border-b border-gray-900/30 pb-0.5 text-[9px] text-gray-500 font-hud uppercase font-bold">Opponent Profile</div>
+                        <div class="flex flex-col gap-0.5">
+                            <input type="text" id="setup-opp-name" placeholder="Club Name" value="Metro United" oninput="saveMatchupSetup()" class="bg-gray-900 border border-gray-800 text-white rounded px-2.5 py-1 text-[11px] focus:outline-none focus:border-neon-green font-inter">
+                        </div>
+                        <div class="flex flex-col gap-0.5">
+                            <input type="text" id="setup-opp-age" placeholder="Age (e.g. U18)" value="U18" oninput="saveMatchupSetup()" class="bg-gray-900 border border-gray-800 text-white rounded px-2 py-1 text-[11px] focus:outline-none focus:border-neon-green font-hud text-center">
+                        </div>
+                        <div class="flex flex-col gap-0.5">
+                            <input type="text" id="setup-opp-state" placeholder="State" value="NY" oninput="saveMatchupSetup()" class="bg-gray-900 border border-gray-800 text-white rounded px-2 py-1 text-[11px] focus:outline-none focus:border-neon-green font-hud text-center">
+                        </div>
+                    </div>
+
+                    <!-- Predict button -->
+                    <button onclick="runMatchPrediction()" class="w-full bg-neon-green hover:bg-green-400 text-black font-hud font-black py-2 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-green-500/10">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> PREDICT MATCH RESULT
+                    </button>
+                </div>
+
+                <!-- Predictor Output HUD -->
+                <div id="predictor-output-hud" class="hidden bg-gray-950/90 border border-cyan-950 p-4 rounded-xl flex flex-col gap-3 shadow-lg">
+                    <h4 class="text-xs font-hud text-neon-cyan uppercase flex items-center gap-1.5 border-b border-gray-900 pb-1.5">
+                        <i class="fa-solid fa-brain"></i> AI Predictor Forecast
+                    </h4>
+                    
+                    <div class="flex justify-between items-center text-center">
+                        <div class="w-20 truncate">
+                            <span class="text-[8px] text-gray-500 font-hud block">OUR TEAM</span>
+                            <span class="text-[11px] font-bold text-white block truncate" id="predict-our-lbl">APEX</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-gray-900 px-3 py-1 rounded-lg border border-gray-850">
+                            <span class="text-xl font-black font-hud text-white" id="predict-score-val">2 - 1</span>
+                        </div>
+                        <div class="w-20 truncate">
+                            <span class="text-[8px] text-gray-500 font-hud block">OPPONENT</span>
+                            <span class="text-[11px] font-bold text-white block truncate" id="predict-opp-lbl">METRO</span>
+                        </div>
+                    </div>
+
+                    <!-- Win / Draw / Loss Percentages -->
+                    <div class="flex flex-col gap-1 text-[9px] font-hud">
+                         <div class="flex justify-between text-gray-400">
+                             <span>WIN: <span id="predict-win-pct" class="text-neon-green">58%</span></span>
+                             <span>DRAW: <span id="predict-draw-pct" class="text-gray-300">22%</span></span>
+                             <span>LOSS: <span id="predict-loss-pct" class="text-neon-red">20%</span></span>
+                         </div>
+                         <div class="w-full bg-gray-900 h-2 rounded-full overflow-hidden flex border border-gray-850">
+                             <div id="predict-win-bar" class="bg-neon-green h-full" style="width: 58%"></div>
+                             <div id="predict-draw-bar" class="bg-gray-650 h-full" style="width: 22%"></div>
+                             <div id="predict-loss-bar" class="bg-neon-red h-full" style="width: 20%"></div>
+                         </div>
+                    </div>
+
+                    <!-- Prediction Analysis text -->
+                    <p id="predict-analysis-txt" class="text-[10px] text-gray-400 font-inter leading-relaxed italic border-t border-gray-900/60 pt-2"></p>
+                </div>
+
+                <!-- Tactical Advice Panel -->
+                <div class="flex flex-col gap-4 overflow-y-auto max-h-[500px] pr-1">
+                    <div class="bg-gray-950/60 p-4 rounded-xl border border-red-950/50 shadow-lg">
+                        <h4 class="text-xs font-hud text-neon-red uppercase mb-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Opponent Structural Weakness
+                        </h4>
+                        <p id="scout-vulnerability" class="text-xs sm:text-sm text-gray-300 leading-relaxed font-inter"></p>
+                    </div>
+
+                    <div class="bg-gray-950/60 p-4 rounded-xl border border-green-950/50 shadow-lg">
+                        <h4 class="text-xs font-hud text-neon-green uppercase mb-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i> Positional Exploit Directives
+                        </h4>
+                        <p id="scout-blueprint" class="text-xs sm:text-sm text-gray-300 leading-relaxed font-inter"></p>
+                    </div>
+
+                    <!-- XP Drills Checklist Gamification -->
+                    <div class="bg-gray-950/60 p-4 rounded-xl border border-yellow-950/50 shadow-lg flex-1">
+                        <h4 class="text-xs font-hud text-neon-yellow uppercase mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt"></i> Tactical Training Directives
+                        </h4>
+                        <p class="text-[11px] text-gray-500 mb-3 font-inter">Complete these field practices to level up your analytical rank and earn XP.</p>
+                        
+                        <div class="flex flex-col gap-2.5" id="drills-checklist-container">
+                            <!-- Drills populated dynamically with unique checkbox elements -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PRO RECRUIT PORTFOLIO -->
+        <section id="tab-portfolio" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Side: Interactive Recruiter Player Profile & Editor -->
+            <div class="lg:col-span-1 flex flex-col gap-6 items-center lg:items-stretch">
+                <!-- Fut Card mockup -->
+                <div class="fut-card tier-ghost mx-auto flex flex-col items-center justify-between py-6 px-5" id="portfolio-card">
+                    <div class="fut-card-glow-layer"></div>
+                    
+                    <!-- Top Info row (OVR, POS, Logo) -->
+                    <div class="w-full flex justify-between items-start font-hud z-10 px-2">
+                        <div class="flex flex-col items-center">
+                            <span class="text-4xl font-extrabold text-neon-green" id="card-ovr-val">87</span>
+                            <span class="text-[11px] text-gray-400 font-bold" id="card-pos-val">CAM</span>
+                            <span class="text-[9px] text-gray-500 font-bold mt-0.5 animate-pulse" id="card-age-val">AGE 17</span>
+                            <span class="text-[9px] text-neon-cyan font-bold mt-0.5" id="card-flight-val">ECNL</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <i class="fa-solid fa-ghost text-neon-green text-3xl animate-bounce"></i>
+                            <span class="text-[8px] bg-green-500/10 border border-green-500/20 text-neon-green px-1 rounded">ELITE</span>
+                        </div>
+                    </div>
+
+                    <!-- Player Headshot Portrait -->
+                    <div class="relative w-32 h-32 rounded-full overflow-hidden border-2 border-neon-green/30 bg-gray-900 z-10 mt-1 shadow-lg">
+                        <img src="alex_morgan.png" id="card-avatar-img" alt="Player Portrait Headshot" class="w-full h-full object-cover">
+                    </div>
+
+                    <!-- Name and Metadata -->
+                    <div class="text-center z-10 mt-2">
+                        <h4 class="text-lg font-black font-hud text-white uppercase tracking-wider" id="card-name-val">Alex Morgan</h4>
+                        <p class="text-[10px] text-gray-400 font-hud tracking-widest" id="card-class-val">CLASS OF 2027</p>
+                    </div>
+
+                    <!-- FUT Key Ratings (PAC, SHO, etc.) -->
+                    <div class="grid grid-cols-3 gap-y-2 gap-x-4 border-t border-gray-800/80 w-full pt-4 font-hud text-xs z-10">
+                        <div class="flex flex-col items-center bg-gray-950/40 py-1.5 rounded border border-gray-900">
+                            <span class="text-gray-400 text-[9px] uppercase tracking-wider font-bold" id="card-pac-lbl">PAC</span>
+                            <span class="text-white font-bold text-sm" id="card-pac-val">9</span>
+                            <div class="w-10 bg-gray-850 h-1 rounded-full mt-1 overflow-hidden">
+                                <div id="card-pac-bar" class="bg-neon-green h-full" style="width: 90%"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center bg-gray-950/40 py-1.5 rounded border border-gray-900">
+                            <span class="text-gray-400 text-[9px] uppercase tracking-wider font-bold" id="card-sho-lbl">SHO</span>
+                            <span class="text-white font-bold text-sm" id="card-sho-val">8</span>
+                            <div class="w-10 bg-gray-850 h-1 rounded-full mt-1 overflow-hidden">
+                                <div id="card-sho-bar" class="bg-neon-green h-full" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center bg-gray-950/40 py-1.5 rounded border border-gray-900">
+                            <span class="text-gray-400 text-[9px] uppercase tracking-wider font-bold" id="card-pas-lbl">PAS</span>
+                            <span class="text-white font-bold text-sm" id="card-pas-val">8</span>
+                            <div class="w-10 bg-gray-850 h-1 rounded-full mt-1 overflow-hidden">
+                                <div id="card-pas-bar" class="bg-neon-green h-full" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center bg-gray-950/40 py-1.5 rounded border border-gray-900">
+                            <span class="text-gray-400 text-[9px] uppercase tracking-wider font-bold" id="card-dri-lbl">DRI</span>
+                            <span class="text-white font-bold text-sm" id="card-dri-val">9</span>
+                            <div class="w-10 bg-gray-850 h-1 rounded-full mt-1 overflow-hidden">
+                                <div id="card-dri-bar" class="bg-neon-green h-full" style="width: 90%"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center bg-gray-950/40 py-1.5 rounded border border-gray-900">
+                            <span class="text-gray-400 text-[9px] uppercase tracking-wider font-bold" id="card-def-lbl">DEF</span>
+                            <span class="text-white font-bold text-sm" id="card-def-val">8</span>
+                            <div class="w-10 bg-gray-850 h-1 rounded-full mt-1 overflow-hidden">
+                                <div id="card-def-bar" class="bg-neon-green h-full" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center bg-gray-950/40 py-1.5 rounded border border-gray-900">
+                            <span class="text-gray-400 text-[9px] uppercase tracking-wider font-bold" id="card-phy-lbl">PHY</span>
+                            <span class="text-white font-bold text-sm" id="card-phy-val">8</span>
+                            <div class="w-10 bg-gray-850 h-1 rounded-full mt-1 overflow-hidden">
+                                <div id="card-phy-bar" class="bg-neon-green h-full" style="width: 80%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Customization Form -->
+                <div class="hud-panel rounded-2xl p-5 w-full flex flex-col gap-4">
+                    <h3 class="text-md font-bold font-hud uppercase tracking-wider text-white border-b border-gray-800/80 pb-2">Edit Player Card</h3>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="flex flex-col gap-1 col-span-2">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="edit-name">FULL NAME</label>
+                            <input type="text" id="edit-name" value="Alex Morgan" oninput="updateProfileFromInputs()" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="edit-pos">POSITION</label>
+                            <select id="edit-pos" onchange="changePlayerPosition(this.value)" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green font-hud">
+                                <option value="GK">GK (Goalkeeper)</option>
+                                <option value="CB">CB (Center Back)</option>
+                                <option value="LB">LB (Left Back)</option>
+                                <option value="RB">RB (Right Back)</option>
+                                <option value="LWB">LWB (Left Wing Back)</option>
+                                <option value="RWB">RWB (Right Wing Back)</option>
+                                <option value="CDM">CDM (Def. Midfielder)</option>
+                                <option value="CM">CM (Central Midfielder)</option>
+                                <option value="CAM" selected>CAM (Att. Midfielder)</option>
+                                <option value="LM">LM (Left Midfielder)</option>
+                                <option value="RM">RM (Right Midfielder)</option>
+                                <option value="LW">LW (Left Winger)</option>
+                                <option value="RW">RW (Right Winger)</option>
+                                <option value="ST">ST (Striker)</option>
+                                <option value="CF">CF (Center Forward)</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="edit-class">CLASS YEAR</label>
+                            <input type="text" id="edit-class" value="Class of 2027" oninput="updateProfileFromInputs()" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="edit-age">AGE</label>
+                            <input type="number" id="edit-age" value="17" oninput="updateProfileFromInputs()" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="edit-flight">LEAGUE FLIGHT</label>
+                            <input type="text" id="edit-flight" list="flight-options" value="ECNL" oninput="updateProfileFromInputs()" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green font-hud" placeholder="e.g. ECNL or ECRL">
+                            <datalist id="flight-options">
+                                <option value="ECNL (Top flight for older ages)"></option>
+                                <option value="ECRL (2nd flight for older ages)"></option>
+                                <option value="ECNL Regional League"></option>
+                                <option value="MLS Next"></option>
+                                <option value="Girls Academy (GA)"></option>
+                                <option value="NPL (National Premier)"></option>
+                                <option value="Local Flight"></option>
+                            </datalist>
+                        </div>
+                        <div class="flex flex-col gap-1 col-span-2">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide text-neon-green" for="edit-rank">MANUAL RANK LEVEL</label>
+                            <select id="edit-rank" onchange="overrideRankLevel()" class="bg-gray-950 border border-gray-800 text-neon-green rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green font-hud">
+                                <option value="1">LVL 1 - AMATEUR (Bronze Card)</option>
+                                <option value="2">LVL 2 - RECRUIT (Gold Card)</option>
+                                <option value="3">LVL 3 - PROSPECT (Diamond Card)</option>
+                                <option value="4">LVL 4 - ELITE GHOST (Neon Card)</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1 col-span-2">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="edit-bio">SHORT SCOUTING BIO</label>
+                            <textarea id="edit-bio" rows="2" oninput="updateProfileFromInputs()" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green font-inter">Dynamic playmaker specializing in rapid half-space transitions, high pass-completion under pressing, and precision set-pieces.</textarea>
+                        </div>
+
+                        <!-- Card Technical Ratings Form Inputs (1 to 10 scale) -->
+                        <div class="flex flex-col gap-1">
+                            <div class="flex justify-between items-center">
+                                <label class="text-[9px] text-gray-500 font-hud tracking-wide" id="edit-pac-lbl" for="edit-pac">PAC (SPEED)</label>
+                                <span class="text-xs font-hud text-neon-green font-bold" id="edit-pac-val-disp">9</span>
+                            </div>
+                            <input type="range" id="edit-pac" min="1" max="10" step="1" value="9" oninput="updateProfileFromInputs()" class="w-full accent-neon-green bg-gray-950 cursor-pointer h-1.5 rounded-lg border border-gray-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <div class="flex justify-between items-center">
+                                <label class="text-[9px] text-gray-500 font-hud tracking-wide" id="edit-sho-lbl" for="edit-sho">SHO (SHOOTING)</label>
+                                <span class="text-xs font-hud text-neon-green font-bold" id="edit-sho-val-disp">8</span>
+                            </div>
+                            <input type="range" id="edit-sho" min="1" max="10" step="1" value="8" oninput="updateProfileFromInputs()" class="w-full accent-neon-green bg-gray-950 cursor-pointer h-1.5 rounded-lg border border-gray-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <div class="flex justify-between items-center">
+                                <label class="text-[9px] text-gray-500 font-hud tracking-wide" id="edit-pas-lbl" for="edit-pas">PAS (PASSING)</label>
+                                <span class="text-xs font-hud text-neon-green font-bold" id="edit-pas-val-disp">8</span>
+                            </div>
+                            <input type="range" id="edit-pas" min="1" max="10" step="1" value="8" oninput="updateProfileFromInputs()" class="w-full accent-neon-green bg-gray-950 cursor-pointer h-1.5 rounded-lg border border-gray-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <div class="flex justify-between items-center">
+                                <label class="text-[9px] text-gray-500 font-hud tracking-wide" id="edit-dri-lbl" for="edit-dri">DRI (DRIBBLING)</label>
+                                <span class="text-xs font-hud text-neon-green font-bold" id="edit-dri-val-disp">9</span>
+                            </div>
+                            <input type="range" id="edit-dri" min="1" max="10" step="1" value="9" oninput="updateProfileFromInputs()" class="w-full accent-neon-green bg-gray-950 cursor-pointer h-1.5 rounded-lg border border-gray-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <div class="flex justify-between items-center">
+                                <label class="text-[9px] text-gray-500 font-hud tracking-wide" id="edit-def-lbl" for="edit-def">DEF (DEFENSE)</label>
+                                <span class="text-xs font-hud text-neon-green font-bold" id="edit-def-val-disp">8</span>
+                            </div>
+                            <input type="range" id="edit-def" min="1" max="10" step="1" value="8" oninput="updateProfileFromInputs()" class="w-full accent-neon-green bg-gray-950 cursor-pointer h-1.5 rounded-lg border border-gray-800">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <div class="flex justify-between items-center">
+                                <label class="text-[9px] text-gray-500 font-hud tracking-wide" id="edit-phy-lbl" for="edit-phy">PHY (PHYSICALITY)</label>
+                                <span class="text-xs font-hud text-neon-green font-bold" id="edit-phy-val-disp">8</span>
+                            </div>
+                            <input type="range" id="edit-phy" min="1" max="10" step="1" value="8" oninput="updateProfileFromInputs()" class="w-full accent-neon-green bg-gray-950 cursor-pointer h-1.5 rounded-lg border border-gray-800">
+                        </div>
+                        
+                        <div class="col-span-2 mt-2">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide block mb-1">UPLOAD NEW PHOTO</label>
+                            <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="uploadProfilePhoto(this)">
+                            <button onclick="document.getElementById('photo-upload').click()" class="w-full bg-gray-900 border border-gray-800 hover:bg-gray-800 text-white text-xs px-3 py-2 rounded-lg transition-all font-hud">
+                                <i class="fa-solid fa-camera mr-1 text-neon-green"></i> Upload Portrait Headshot
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Portfolio Metrics & Dynamic Matches Grid -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <!-- Share Portfolio Panel & Stats Overview -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-gray-800/80 pb-3">
+                        <div>
+                            <h2 class="text-xl font-bold font-hud uppercase tracking-wide text-white">Scouting Resume Dashboard</h2>
+                            <p class="text-xs text-gray-400 mt-0.5">Showcase career statistics and live profile data directly to recruiter agencies.</p>
+                        </div>
+                        <button onclick="sharePortfolio()" class="bg-neon-green hover:bg-green-400 text-black font-hud font-black px-4.5 py-2.5 rounded-xl text-xs transition-all flex items-center gap-2 self-start sm:self-auto shadow-lg shadow-green-500/15">
+                            <i class="fa-solid fa-share-nodes"></i> COPY RECRUITER RESUME LINK
+                        </button>
+                    </div>
+
+                    <!-- Statistics Summary Grid widgets -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-gray-950/60 border border-gray-850 p-4 rounded-xl flex flex-col">
+                            <span class="text-[10px] text-gray-500 font-hud uppercase tracking-wider" id="stat-metric1-lbl">Top Sprint Speed</span>
+                            <span class="text-2xl font-bold font-hud text-white mt-1" id="stat-sprint-val">33.5 km/h</span>
+                            <div class="w-full bg-gray-900 h-1.5 rounded-full overflow-hidden mt-2">
+                                <div id="stat-metric1-bar" class="bg-neon-green h-full w-[90%]"></div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-950/60 border border-gray-850 p-4 rounded-xl flex flex-col">
+                            <span class="text-[10px] text-gray-500 font-hud uppercase tracking-wider" id="stat-metric2-lbl">Pass Accuracy</span>
+                            <span class="text-2xl font-bold font-hud text-white mt-1" id="stat-pass-val">86.0%</span>
+                            <div class="w-full bg-gray-900 h-1.5 rounded-full overflow-hidden mt-2">
+                                <div id="stat-metric2-bar" class="bg-neon-green h-full w-[80%]"></div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-950/60 border border-gray-850 p-4 rounded-xl flex flex-col">
+                            <span class="text-[10px] text-gray-500 font-hud uppercase tracking-wider">Total Matches</span>
+                            <span class="text-2xl font-bold font-hud text-white mt-1" id="stat-matches-val">2</span>
+                            <span class="text-[10px] text-gray-400 mt-2 font-inter" id="stat-record-details">Logged in Resume</span>
+                        </div>
+                        <div class="bg-gray-950/60 border border-gray-850 p-4 rounded-xl flex flex-col">
+                            <span class="text-[10px] text-gray-500 font-hud uppercase tracking-wider">Career Rating</span>
+                            <span class="text-2xl font-bold font-hud text-white mt-1" id="stat-ovr-val">8.1</span>
+                            <span class="text-[10px] text-neon-green mt-2 font-hud tracking-wide"><i class="fa-solid fa-chart-line mr-0.5"></i> GRADE: ELITE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Coach Scouting Evaluation Card -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-3.5 border border-cyan-950/40 bg-cyan-950/5">
+                    <h3 class="text-md font-bold font-hud uppercase tracking-wider text-neon-cyan flex items-center gap-1.5 border-b border-gray-800/80 pb-2">
+                        <i class="fa-solid fa-brain"></i> AI Coach's Scouting Assessment Report
+                    </h3>
+                    <div class="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                                <span id="scouting-status-badge" class="text-[10px] font-hud font-bold px-2.5 py-1 rounded bg-green-500/10 border border-green-500/30 text-neon-green">STATUS: HIGH ELITE CANDIDATE</span>
+                                <span id="scouting-position-tag" class="text-[10px] font-hud font-bold px-2.5 py-1 rounded bg-gray-900 border border-gray-800 text-gray-300">POSITION: CAM</span>
+                            </div>
+                            <p id="scouting-report-txt" class="text-xs text-gray-300 leading-relaxed font-inter italic">Generating coach scouting profile based on tactical stats...</p>
+                        </div>
+                        <div class="bg-gray-900/60 border border-gray-800 p-3.5 rounded-xl flex flex-col items-center gap-1 w-full md:w-48 text-center shrink-0">
+                            <span class="text-[9px] text-gray-500 font-hud uppercase">Scouting Grade</span>
+                            <span class="text-3xl font-black font-hud text-neon-green" id="scouting-grade-val">A+</span>
+                            <span class="text-[9px] text-gray-400 font-inter mt-1 leading-snug" id="scouting-grade-desc">Elite prospect pool</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tactical Position & Role Guide (11v11 & 9v9) -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4 border border-emerald-950/40 bg-emerald-950/5">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-gray-800/80 pb-3">
+                        <div>
+                            <h3 class="text-md font-bold font-hud uppercase tracking-wider text-neon-green flex items-center gap-1.5">
+                                <i class="fa-solid fa-compass"></i> Tactical Position & Role Guide
+                            </h3>
+                            <p class="text-[11px] text-gray-400 font-inter mt-0.5">Learn what positions do on 11v11 or 9v9 fields and apply matching ratings.</p>
+                        </div>
+                        
+                        <!-- 11v11 vs 9v9 toggles -->
+                        <div class="flex items-center gap-1.5 bg-gray-950 border border-gray-850 p-1 rounded-xl">
+                            <button id="btn-guide-11" onclick="toggleGuideFormat('11v11')" class="bg-neon-green text-black font-hud font-bold px-3 py-1 text-xs rounded transition-all shadow-md">
+                                11v11 Field
+                            </button>
+                            <button id="btn-guide-9" onclick="toggleGuideFormat('9v9')" class="bg-gray-900 text-gray-400 border border-gray-850 font-hud hover:text-white px-3 py-1 text-xs rounded transition-all">
+                                9v9 Field
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Selection pills grid -->
+                    <div class="flex flex-wrap gap-2 py-1" id="guide-positions-list">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                    
+                    <!-- Selected Position Details card -->
+                    <div class="bg-gray-950/90 border border-gray-900 rounded-xl p-4 flex flex-col gap-3 shadow-inner">
+                        <div class="flex justify-between items-start flex-wrap gap-2 border-b border-gray-900/60 pb-2">
+                            <div>
+                                <span class="text-[9px] text-gray-500 font-hud uppercase block">Selected Role</span>
+                                <h4 id="guide-detail-title" class="text-sm font-bold font-hud uppercase tracking-wider text-neon-cyan"></h4>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 px-3 py-1.5 rounded-lg flex flex-col items-center">
+                                <span class="text-[8px] text-gray-500 font-hud uppercase">Key Unique Stat</span>
+                                <span id="guide-detail-stat" class="text-xs font-black font-hud text-neon-green tracking-wide"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col gap-1.5">
+                            <span class="text-[9px] text-gray-500 font-hud uppercase">Responsibilities & Strategy</span>
+                            <p id="guide-detail-desc" class="text-xs text-gray-300 font-inter leading-relaxed"></p>
+                        </div>
+                        
+                        <div class="flex flex-col gap-1.5 border-t border-gray-900/40 pt-2.5">
+                            <span class="text-[9px] text-gray-500 font-hud uppercase">Other Critical Skills</span>
+                            <p id="guide-detail-others" class="text-xs text-gray-400 font-hud tracking-wide"></p>
+                        </div>
+                        
+                        <div class="flex justify-end mt-1 border-t border-gray-900/60 pt-3">
+                            <button id="guide-apply-btn" class="bg-neon-green hover:bg-green-400 text-black font-hud font-black px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-lg shadow-green-500/10">
+                                <i class="fa-solid fa-circle-check"></i> Apply Position & Preset Stats to Card
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Match Log Form & Historic Table -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <h3 class="text-md font-bold font-hud uppercase tracking-wider text-white border-b border-gray-800/80 pb-2 flex items-center justify-between">
+                        <span>Official Game Resume Log</span>
+                        <span class="text-xs text-gray-500 font-hud">Live Recalculation Active</span>
+                    </h3>
+
+                    <!-- Match Logger Input row -->
+                    <div class="grid grid-cols-2 md:grid-cols-7 gap-3 bg-gray-950/60 p-4 rounded-xl border border-gray-800/60">
+                        <div class="flex flex-col gap-1 md:col-span-2">
+                            <label class="text-[9px] text-gray-500 font-hud tracking-wide" for="match-opp">OPPONENT</label>
+                            <input type="text" id="match-opp" placeholder="e.g. Metro United FC" class="bg-gray-900 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[9px] text-gray-500 font-hud tracking-wide" for="match-date">DATE</label>
+                            <input type="date" id="match-date" class="bg-gray-900 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green font-hud">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[9px] text-gray-500 font-hud tracking-wide" for="match-min">MINS</label>
+                            <input type="number" id="match-min" min="1" max="120" value="90" class="bg-gray-900 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[9px] text-gray-500 font-hud tracking-wide" for="match-goals">GOALS</label>
+                            <input type="number" id="match-goals" min="0" max="10" value="0" class="bg-gray-900 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[9px] text-gray-500 font-hud tracking-wide" for="match-assists">ASSISTS</label>
+                            <input type="number" id="match-assists" min="0" max="10" value="0" class="bg-gray-900 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[9px] text-gray-500 font-hud tracking-wide" for="match-rating">RATING</label>
+                            <input type="number" id="match-rating" step="0.1" min="1" max="10" value="7.5" class="bg-gray-900 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green font-hud">
+                        </div>
+                        <div class="col-span-2 md:col-span-7 flex justify-end mt-1">
+                            <button onclick="logNewMatch()" class="bg-neon-green hover:bg-green-400 text-black font-hud font-black px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus-circle"></i> ADD MATCH TO PORTFOLIO
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Historic Log Grid table -->
+                    <div class="overflow-x-auto rounded-xl border border-gray-800/80">
+                        <table class="w-full text-left border-collapse text-xs md:text-sm">
+                            <thead>
+                                <tr class="bg-gray-950 font-hud text-gray-400 border-b border-gray-850 uppercase text-[10px]">
+                                    <th class="py-3 px-4">Date</th>
+                                    <th class="py-3 px-4">Opponent</th>
+                                    <th class="py-3 px-4 text-center">Mins</th>
+                                    <th class="py-3 px-4 text-center text-neon-green">Goals</th>
+                                    <th class="py-3 px-4 text-center text-neon-cyan">Assists</th>
+                                    <th class="py-3 px-4 text-center">Match Rating</th>
+                                    <th class="py-3 px-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="match-history-table-body" class="divide-y divide-gray-900 font-inter">
+                                <!-- Match row nodes dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: ROSTER & CO-REPORT -->
+        <section id="tab-roster" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Side: Roster Manager Panel -->
+            <div class="lg:col-span-1 flex flex-col gap-6">
+                <!-- GotSport Importer Panel -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <h3 class="text-md font-bold font-hud uppercase tracking-wider text-white border-b border-gray-800/80 pb-2 flex items-center justify-between">
+                        <span><i class="fa-solid fa-cloud-arrow-down text-neon-green"></i> GotSport Importer</span>
+                        <span class="text-[9px] bg-green-500/10 border border-green-500/30 text-neon-green px-1.5 py-0.5 rounded font-hud tracking-wide">API LINK</span>
+                    </h3>
+                    <div class="flex flex-col gap-3">
+                        <p class="text-xs text-gray-400 font-inter">Search GotSport registry database or paste roster text grids directly.</p>
+                        
+                        <!-- Search Registry -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-[9px] text-gray-500 font-hud tracking-wide uppercase">Option A: GotSport Team Lookup</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="gotsport-search-input" placeholder="e.g. Dallas Strikers" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green flex-1">
+                                <button onclick="searchGotSportTeam()" class="bg-neon-green hover:bg-green-400 text-black font-hud font-black px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1">
+                                    <i class="fa-solid fa-magnifying-glass"></i> LOOKUP
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Import Prompt Dialogue Box (Hidden by default) -->
+                        <div id="gotsport-prompt-box" class="hidden bg-gray-950/80 border border-cyan-950 p-3 rounded-lg flex flex-col gap-2 transition-all">
+                            <span class="text-[9px] font-hud text-neon-cyan uppercase flex items-center gap-1"><i class="fa-solid fa-circle-question"></i> Team Found: <span id="gotsport-found-name" class="text-white"></span></span>
+                            <p class="text-[10px] text-gray-400 font-inter leading-relaxed">Import this club's GotSport roster as our active squad, or opponent profile?</p>
+                            <div class="flex gap-2 mt-1">
+                                <button onclick="confirmGotSportImport('our')" class="bg-neon-green hover:bg-green-400 text-black font-hud font-bold px-2 py-1 rounded text-[10px] transition-all flex-1">
+                                    OUR TEAM
+                                </button>
+                                <button onclick="confirmGotSportImport('opp')" class="bg-gray-900 hover:bg-gray-800 border border-gray-800 text-neon-cyan font-hud font-bold px-2 py-1 rounded text-[10px] transition-all flex-1">
+                                    OPPONENT
+                                </button>
+                                <button onclick="cancelGotSportPrompt()" class="bg-transparent text-gray-500 hover:text-white text-[10px] px-1 py-1 font-hud">
+                                    CANCEL
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Paste roster text -->
+                        <div class="flex flex-col gap-1.5 border-t border-gray-900 pt-3">
+                            <label class="text-[9px] text-gray-500 font-hud tracking-wide uppercase">Option B: Copy-Paste GotSport Grid</label>
+                            <textarea id="gotsport-paste-input" rows="2" placeholder="Paste copy-text from GotSport roster grid (e.g. 'Marcus Carter, WING')" class="bg-gray-950 border border-gray-800 text-gray-300 rounded-lg p-2 text-[11px] focus:outline-none focus:border-neon-green font-mono resize-none"></textarea>
+                            <button onclick="importGotSportPaste()" class="w-full bg-gray-900 border border-gray-800 hover:border-gray-750 text-neon-cyan font-hud font-bold py-1.5 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-file-import"></i> PARSE & IMPORT SQUAD
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Roster Manager form -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <h3 class="text-md font-bold font-hud uppercase tracking-wider text-white border-b border-gray-800/80 pb-2 flex items-center gap-1.5"><i class="fa-solid fa-user-plus text-neon-green"></i> Add Player to Roster</h3>
+                    <div class="flex flex-col gap-3">
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="roster-name">PLAYER NAME</label>
+                            <input type="text" id="roster-name" placeholder="e.g. Marcus Carter" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="roster-pos">PLAYING POSITION</label>
+                            <select id="roster-pos" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green font-hud">
+                                <option value="GK">GK (Goalkeeper)</option>
+                                <option value="CB">CB (Center Back)</option>
+                                <option value="LB">LB (Left Back)</option>
+                                <option value="RB">RB (Right Back)</option>
+                                <option value="LWB">LWB (Left Wing Back)</option>
+                                <option value="RWB">RWB (Right Wing Back)</option>
+                                <option value="CDM">CDM (Def. Midfielder)</option>
+                                <option value="CM">CM (Central Midfielder)</option>
+                                <option value="CAM">CAM (Att. Midfielder)</option>
+                                <option value="LM">LM (Left Midfielder)</option>
+                                <option value="RM">RM (Right Midfielder)</option>
+                                <option value="LW">LW (Left Winger)</option>
+                                <option value="RW">RW (Right Winger)</option>
+                                <option value="ST">ST (Striker)</option>
+                                <option value="CF">CF (Center Forward)</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="roster-strength">PRIMARY STRENGTH</label>
+                            <select id="roster-strength" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green font-hud">
+                                <option value="Speed / Pace">⚡ Speed & Pace</option>
+                                <option value="Tackling / Defense">🛡️ Tackling & Defense</option>
+                                <option value="Passing / Vision">👟 Passing & Vision</option>
+                                <option value="Dribbling / Tech">⚽ Dribbling & Technique</option>
+                                <option value="Stamina / Press">🔋 Stamina & Pressing</option>
+                                <option value="Heading / Height">🪶 Heading & Aerials</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-[10px] text-gray-500 font-hud tracking-wide" for="roster-weakness">PRIMARY WEAKNESS</label>
+                            <select id="roster-weakness" class="bg-gray-950 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green font-hud">
+                                <option value="Stamina / Endurance">🔋 Stamina / Endurance</option>
+                                <option value="Pass Accuracy">👟 Pass Accuracy</option>
+                                <option value="Physical Strength">💪 Physical Strength</option>
+                                <option value="Defensive Workrate">🛡️ Defensive Workrate</option>
+                                <option value="Air Ball Control">🪶 Air Ball Control</option>
+                                <option value="Shooting Power">🎯 Shooting Power</option>
+                            </select>
+                        </div>
+                        <button onclick="addRosterPlayer()" class="w-full bg-neon-green hover:bg-green-400 text-black font-hud font-black py-2 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5 mt-1">
+                            <i class="fa-solid fa-plus"></i> ADD TO SQUAD
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Roster Database list -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-3">
+                    <h3 class="text-md font-bold font-hud uppercase tracking-wider text-white border-b border-gray-800/80 pb-2 flex justify-between items-center">
+                        <span>Squad Database</span>
+                        <span id="roster-count" class="text-[10px] font-hud bg-gray-950 text-gray-400 px-2 py-0.5 rounded border border-gray-800">4 PLAYERS</span>
+                    </h3>
+                    <div class="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1" id="roster-list-container">
+                        <!-- Roster players rendered here by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Match Lineup Selector & printable AI scouting report -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <!-- Interactive Pitch Builder & Matchup Customizer -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="border-b border-gray-800/80 pb-3 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                        <div>
+                            <h2 class="text-xl font-bold font-hud uppercase tracking-wide text-white"><i class="fa-solid fa-gamepad text-neon-green mr-1.5"></i> Lineup Pitch Builder</h2>
+                            <p class="text-xs text-gray-400 mt-0.5">Assign players to tactical positions and configure opponent threats to optimize your game plan.</p>
+                        </div>
+                    </div>
+
+                    <!-- Opponent Scouting Profile: Strengths and Weaknesses -->
+                    <div class="bg-gray-950/60 p-4 rounded-xl border border-gray-800/60 flex flex-col gap-3">
+                        <span class="text-[10px] text-gray-500 font-hud tracking-wider uppercase"><i class="fa-solid fa-crosshairs text-neon-red mr-1"></i> Match Scout Settings</span>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[9px] text-gray-400 font-hud tracking-wider" for="roster-opp-team">OPPONENT CLUB</label>
+                                <input type="text" id="roster-opp-team" oninput="updateOpponentNameFromRoster(this.value)" placeholder="e.g. Metro United" class="bg-gray-900 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green font-inter">
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[9px] text-gray-400 font-hud tracking-wider" for="roster-opp-strength">OPPONENT MAIN STRENGTH</label>
+                                <select id="roster-opp-strength" onchange="updateOpponentFactors()" class="bg-gray-900 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green font-hud text-neon-red">
+                                    <option value="Fast Wings / Crosses">⚡ Fast Wings / Crosses</option>
+                                    <option value="Rigid Midfield Press">🛡️ Rigid Midfield Press</option>
+                                    <option value="Physical Strikers">💪 Physical Strikers</option>
+                                    <option value="High Aerial Set-Pieces">🪶 High Aerial Set-Pieces</option>
+                                </select>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[9px] text-gray-400 font-hud tracking-wider" for="roster-opp-weakness">OPPONENT MAIN WEAKNESS</label>
+                                <select id="roster-opp-weakness" onchange="updateOpponentFactors()" class="bg-gray-900 border border-gray-800 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-green font-hud text-neon-cyan">
+                                    <option value="Slow Fullbacks / Flanks">⚡ Slow Fullbacks / Flanks</option>
+                                    <option value="Space Behind Midfielders">👟 Space Behind Midfielders</option>
+                                    <option value="Rigid/Flat Defensive Lines">⚽ Rigid/Flat Defensive Lines</option>
+                                    <option value="Low-Block Pass Turnovers">🔋 Low-Block Pass Turnovers</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tactical 2D Pitch Lineup Selector -->
+                    <div class="relative w-full h-[400px] bg-gradient-to-b from-emerald-950/20 to-black rounded-xl border border-gray-850 overflow-hidden flex items-center justify-center p-4">
+                        <!-- Pitch Lines -->
+                        <div class="absolute inset-0 pointer-events-none opacity-20">
+                            <!-- Outer boundaries -->
+                            <div class="absolute inset-4 border border-white"></div>
+                            <!-- Penalty area top -->
+                            <div class="absolute top-4 left-1/4 right-1/4 h-16 border-b border-x border-white"></div>
+                            <div class="absolute top-4 left-[38%] right-[38%] h-6 border-b border-x border-white"></div>
+                            <!-- Penalty area bottom -->
+                            <div class="absolute bottom-4 left-1/4 right-1/4 h-16 border-t border-x border-white"></div>
+                            <div class="absolute bottom-4 left-[38%] right-[38%] h-6 border-t border-x border-white"></div>
+                            <!-- Center circle -->
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white"></div>
+                            <!-- Center Line -->
+                            <div class="absolute top-1/2 left-4 right-4 h-px bg-white"></div>
+                        </div>
+
+                        <!-- Absolute Position Selector Nodes -->
+                        <!-- ST -->
+                        <div class="absolute text-center flex flex-col items-center gap-1" style="top: 8%; left: 50%; transform: translateX(-50%);">
+                            <span class="text-[9px] font-hud text-neon-green bg-black/85 px-1.5 py-0.5 rounded border border-green-500/30">ST (STRIKER)</span>
+                            <select id="pitch-select-ST" onchange="assignPositionPlayer('ST', this.value)" class="bg-gray-950 text-white border border-gray-800 rounded px-1.5 py-1 text-[10px] w-28 text-center focus:outline-none focus:border-neon-green font-hud">
+                                <!-- Filled via JS -->
+                            </select>
+                            <span id="pitch-status-ST" class="text-[8px] font-hud text-gray-400 mt-0.5"></span>
+                        </div>
+
+                        <!-- WING -->
+                        <div class="absolute text-center flex flex-col items-center gap-1" style="top: 18%; left: 22%; transform: translateX(-50%);">
+                            <span class="text-[9px] font-hud text-neon-green bg-black/85 px-1.5 py-0.5 rounded border border-green-500/30">WING (WINGER)</span>
+                            <select id="pitch-select-WING" onchange="assignPositionPlayer('WING', this.value)" class="bg-gray-950 text-white border border-gray-800 rounded px-1.5 py-1 text-[10px] w-28 text-center focus:outline-none focus:border-neon-green font-hud">
+                                <!-- Filled via JS -->
+                            </select>
+                            <span id="pitch-status-WING" class="text-[8px] font-hud text-gray-400 mt-0.5"></span>
+                        </div>
+
+                        <!-- MID -->
+                        <div class="absolute text-center flex flex-col items-center gap-1" style="top: 42%; left: 50%; transform: translateX(-50%);">
+                            <span class="text-[9px] font-hud text-neon-green bg-black/85 px-1.5 py-0.5 rounded border border-green-500/30">MID (MIDFIELDER)</span>
+                            <select id="pitch-select-MID" onchange="assignPositionPlayer('MID', this.value)" class="bg-gray-950 text-white border border-gray-800 rounded px-1.5 py-1 text-[10px] w-28 text-center focus:outline-none focus:border-neon-green font-hud">
+                                <!-- Filled via JS -->
+                            </select>
+                            <span id="pitch-status-MID" class="text-[8px] font-hud text-gray-400 mt-0.5"></span>
+                        </div>
+
+                        <!-- LB -->
+                        <div class="absolute text-center flex flex-col items-center gap-1" style="bottom: 25%; left: 16%; transform: translateX(-50%);">
+                            <span class="text-[9px] font-hud text-neon-green bg-black/85 px-1.5 py-0.5 rounded border border-green-500/30">LB (LEFT BACK)</span>
+                            <select id="pitch-select-LB" onchange="assignPositionPlayer('LB', this.value)" class="bg-gray-950 text-white border border-gray-800 rounded px-1.5 py-1 text-[10px] w-28 text-center focus:outline-none focus:border-neon-green font-hud">
+                                <!-- Filled via JS -->
+                            </select>
+                            <span id="pitch-status-LB" class="text-[8px] font-hud text-gray-400 mt-0.5"></span>
+                        </div>
+
+                        <!-- CB -->
+                        <div class="absolute text-center flex flex-col items-center gap-1" style="bottom: 20%; left: 50%; transform: translateX(-50%);">
+                            <span class="text-[9px] font-hud text-neon-green bg-black/85 px-1.5 py-0.5 rounded border border-green-500/30">CB (CENTER BACK)</span>
+                            <select id="pitch-select-CB" onchange="assignPositionPlayer('CB', this.value)" class="bg-gray-950 text-white border border-gray-800 rounded px-1.5 py-1 text-[10px] w-28 text-center focus:outline-none focus:border-neon-green font-hud">
+                                <!-- Filled via JS -->
+                            </select>
+                            <span id="pitch-status-CB" class="text-[8px] font-hud text-gray-400 mt-0.5"></span>
+                        </div>
+
+                        <!-- RB -->
+                        <div class="absolute text-center flex flex-col items-center gap-1" style="bottom: 25%; left: 84%; transform: translateX(-50%);">
+                            <span class="text-[9px] font-hud text-neon-green bg-black/85 px-1.5 py-0.5 rounded border border-green-500/30">RB (RIGHT BACK)</span>
+                            <select id="pitch-select-RB" onchange="assignPositionPlayer('RB', this.value)" class="bg-gray-950 text-white border border-gray-800 rounded px-1.5 py-1 text-[10px] w-28 text-center focus:outline-none focus:border-neon-green font-hud">
+                                <!-- Filled via JS -->
+                            </select>
+                            <span id="pitch-status-RB" class="text-[8px] font-hud text-gray-400 mt-0.5"></span>
+                        </div>
+
+                        <!-- GK -->
+                        <div class="absolute text-center flex flex-col items-center gap-1" style="bottom: 4%; left: 50%; transform: translateX(-50%);">
+                            <span class="text-[9px] font-hud text-neon-green bg-black/85 px-1.5 py-0.5 rounded border border-green-500/30">GK (GOALKEEPER)</span>
+                            <select id="pitch-select-GK" onchange="assignPositionPlayer('GK', this.value)" class="bg-gray-950 text-white border border-gray-800 rounded px-1.5 py-1 text-[10px] w-28 text-center focus:outline-none focus:border-neon-green font-hud">
+                                <!-- Filled via JS -->
+                            </select>
+                            <span id="pitch-status-GK" class="text-[8px] font-hud text-gray-400 mt-0.5"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Scouting Position Recommendations -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-3">
+                    <h3 class="text-md font-bold font-hud uppercase tracking-wider text-white border-b border-gray-800/80 pb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-neon-cyan"></i> AI Position Match Advisor
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs" id="pitch-advice-container">
+                        <!-- Renders position recommendations via JS -->
+                    </div>
+                </div>
+
+                <!-- Live Multi-Match Simulator Dashboard -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="border-b border-gray-800/80 pb-3 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-lg font-bold font-hud uppercase tracking-wide text-white"><i class="fa-solid fa-bolt text-neon-green mr-1.5"></i> Division Live Match Simulator</h3>
+                                <span class="bg-neon-green/10 border border-neon-green/35 text-neon-green text-[9px] font-hud px-1.5 py-0.5 rounded tracking-wide animate-pulse">RECALCULATING</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-0.5">Projected outcomes for <strong class="text-white"><span id="sim-our-team-name-lbl">Apex Athletic</span></strong> as you change the starting lineup.</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-gray-950 border border-gray-850 px-3 py-1.5 rounded-xl">
+                            <span class="text-[9px] text-gray-500 font-hud uppercase tracking-wider">YOUR CLUB:</span>
+                            <input type="text" id="roster-our-team-input" oninput="updateOurTeamNameFromRoster(this.value)" placeholder="Our Team" class="bg-transparent text-xs text-neon-green font-hud focus:outline-none w-28 text-center border-b border-dashed border-neon-green/45 hover:border-neon-green focus:border-neon-green">
+                        </div>
+                    </div>
+
+                    <!-- Visual results container -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="sim-other-teams-container">
+                        <!-- Filled dynamically by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- GOTSPORT LEAGUE STANDINGS & POWER RANKINGS -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="border-b border-gray-800/80 pb-3 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-lg font-bold font-hud uppercase tracking-wide text-white"><i class="fa-solid fa-ranking-star text-neon-cyan mr-1.5"></i> SoCal Girls Soccer League Leaderboard</h3>
+                                <span id="rankings-scraped-badge" class="bg-neon-cyan/10 border border-neon-cyan/35 text-neon-cyan text-[9px] font-hud px-1.5 py-0.5 rounded tracking-wide animate-pulse">LIVE INDEX</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-0.5">Southern California regional girls standings based on GotSport Rating Points and League match records.</p>
+                        </div>
+                        
+                        <!-- Control buttons & Search -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- Search Input -->
+                            <div class="relative">
+                                <input type="text" id="rankings-search-input" oninput="filterRankings()" placeholder="Search California clubs..." class="bg-gray-950 border border-gray-800 text-white rounded-lg pl-8 pr-2.5 py-1.5 text-xs focus:outline-none focus:border-neon-cyan w-40 font-inter">
+                                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 text-[10px]"></i>
+                            </div>
+                            <!-- Sort Switcher -->
+                            <div class="flex items-center gap-1 bg-gray-950 border border-gray-800 p-1 rounded-lg">
+                                <button onclick="setRankingsSort('rating')" id="sort-btn-rating" class="px-2.5 py-1 text-[10px] font-hud text-neon-cyan bg-cyan-950/40 border border-cyan-900/30 rounded font-bold transition-all cursor-pointer">GOTSPORT RATING</button>
+                                <button onclick="setRankingsSort('points')" id="sort-btn-points" class="px-2.5 py-1 text-[10px] font-hud text-gray-400 hover:text-white rounded font-medium transition-all cursor-pointer">DIV POINTS</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info banner -->
+                    <div class="bg-gray-950/60 p-3 rounded-xl border border-cyan-950/40 text-[11px] text-gray-400 font-inter flex items-start gap-2">
+                        <i class="fa-solid fa-info-circle text-neon-cyan mt-0.5 shrink-0"></i>
+                        <span>Standings recalculate in real time based on active starting lineup match simulations. Improve player position matchups to boost GotSport points.</span>
+                    </div>
+
+                    <!-- Standings Table -->
+                    <div class="overflow-x-auto rounded-xl border border-gray-800/80 max-h-[500px] overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs md:text-sm">
+                            <thead>
+                                <tr class="bg-gray-950 font-hud text-gray-400 border-b border-gray-850 uppercase text-[9px] tracking-wider">
+                                    <th class="py-3 px-3 text-center w-12">Rank</th>
+                                    <th class="py-3 px-2 text-center w-8">Trend</th>
+                                    <th class="py-3 px-3">Team Name</th>
+                                    <th class="py-3 px-2 text-center w-12">State</th>
+                                    <th class="py-3 px-3 text-right text-neon-cyan font-semibold">GotSport Rating</th>
+                                    <th class="py-3 px-3 text-center w-12">GP</th>
+                                    <th class="py-3 px-3 text-center w-16">Record</th>
+                                    <th class="py-3 px-3 text-center w-12 text-neon-green">PTS</th>
+                                    <th class="py-3 px-3 text-right w-12">GD</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rankings-table-body" class="divide-y divide-gray-900 font-inter">
+                                <!-- Dynamically populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Printable AI Coach Report details -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="flex justify-between items-center border-b border-gray-800/80 pb-3">
+                        <h3 class="text-lg font-bold font-hud uppercase tracking-wide text-white"><i class="fa-solid fa-file-invoice text-neon-cyan mr-1.5"></i> Coach's Scouting & Lineup Brief</h3>
+                        <button onclick="copyCoachReport()" id="btn-copy-report" class="bg-gray-950 border border-gray-800 hover:border-gray-700 text-gray-300 font-hud text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 hover:text-white">
+                            <i class="fa-solid fa-copy text-neon-cyan"></i> Copy Report for Coach
+                        </button>
+                    </div>
+
+                    <!-- Report Output Block -->
+                    <div id="coach-report-print-container" class="bg-gray-950/70 p-6 rounded-2xl border border-gray-800/80 font-inter text-sm text-gray-300 flex flex-col gap-4 leading-relaxed shadow-inner">
+                        <div class="text-center text-gray-600 text-xs py-16 font-hud flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-user-gear text-2xl text-gray-800"></i>
+                            <span>No lineup report generated.<br>Select players and click "Generate Tactical Report".</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: WORLD CUP 2026 RANKINGS -->
+        <section id="tab-ranking" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Side: Record Match Result Form & Reset Controls -->
+            <div class="lg:col-span-1 flex flex-col gap-6">
+                <!-- Result Input Panel -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="border-b border-gray-800/80 pb-3">
+                        <h3 class="text-lg font-bold font-hud uppercase tracking-wide text-white flex items-center gap-2">
+                            <i class="fa-solid fa-square-plus text-neon-green"></i> Record Match
+                        </h3>
+                        <p class="text-xs text-gray-400 mt-0.5 font-inter">Input goals for the host nations or other international contenders.</p>
+                    </div>
+
+                    <form id="wcMatchForm" onsubmit="addWcMatch(event)" class="space-y-4 font-hud text-xs">
+                        <div class="bg-gray-950/40 p-3.5 rounded-xl border border-gray-900 flex flex-col gap-3">
+                            <span class="text-[10px] text-gray-500 tracking-wider font-bold">HOME TEAM</span>
+                            <div>
+                                <select id="wc-home-team" class="w-full bg-gray-900 border border-gray-800 text-white rounded-lg px-3 py-2.5 focus:outline-none focus:border-neon-green cursor-pointer text-xs" required>
+                                    <!-- Populated dynamically by JS -->
+                                </select>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-[9px] text-gray-500 uppercase tracking-wider font-bold" for="wc-home-goals">HOME GOALS</label>
+                                <input type="number" id="wc-home-goals" min="0" value="0" class="w-full bg-gray-900 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green" required>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center my-1">
+                            <span class="text-xs text-gray-600 font-hud uppercase tracking-widest font-black">VS</span>
+                        </div>
+
+                        <div class="bg-gray-950/40 p-3.5 rounded-xl border border-gray-900 flex flex-col gap-3">
+                            <span class="text-[10px] text-gray-500 tracking-wider font-bold">AWAY TEAM</span>
+                            <div>
+                                <select id="wc-away-team" class="w-full bg-gray-900 border border-gray-800 text-white rounded-lg px-3 py-2.5 focus:outline-none focus:border-neon-green cursor-pointer text-xs" required>
+                                    <!-- Populated dynamically by JS -->
+                                </select>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-[9px] text-gray-500 uppercase tracking-wider font-bold" for="wc-away-goals">AWAY GOALS</label>
+                                <input type="number" id="wc-away-goals" min="0" value="0" class="w-full bg-gray-905 border border-gray-800 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-neon-green" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-neon-green hover:bg-green-400 text-black font-hud font-black py-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-green-500/10 cursor-pointer">
+                            <i class="fa-solid fa-circle-check"></i> UPDATE TOURNAMENT STANDINGS
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Reset & Wipe Controls -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="border-b border-gray-800/80 pb-2">
+                        <h4 class="text-xs font-bold font-hud uppercase tracking-wider text-white">System Controls</h4>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="resetWcData()" class="bg-gray-900 hover:bg-gray-800 text-white font-hud text-[11px] font-bold py-2.5 px-2 rounded-xl border border-gray-800 hover:border-gray-700 transition-all flex items-center justify-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-rotate-left text-neon-yellow"></i> RESET DEFAULT
+                        </button>
+                        <button onclick="clearAllWcMatches()" class="bg-red-950/20 hover:bg-red-900/20 text-red-400 font-hud text-[11px] font-bold py-2.5 px-2 rounded-xl border border-red-950/60 transition-all flex items-center justify-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i> CLEAR ALL
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Standings Tablescape & Match Logs Feed -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <!-- Rankings Tablescape -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center border-b border-gray-800/80 pb-3 gap-2">
+                        <div>
+                            <h2 class="text-xl font-bold font-hud uppercase tracking-wide text-white flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-neon-yellow"></i> World Cup Standings
+                            </h2>
+                            <p class="text-xs text-gray-400 mt-0.5 font-inter">Live tournament standings sorted by points, goal difference, and goals scored.</p>
+                        </div>
+                        <span class="text-[10px] font-hud bg-gray-950 border border-gray-800 text-gray-400 px-3 py-1 rounded">
+                            UNITED STATES MATCH DAY 2026
+                        </span>
+                    </div>
+
+                    <!-- Standing Table -->
+                    <div class="overflow-x-auto rounded-xl border border-gray-800/80">
+                        <table class="w-full text-left border-collapse text-xs md:text-sm">
+                            <thead>
+                                <tr class="bg-gray-950 font-hud text-gray-400 border-b border-gray-850 uppercase text-[9px] tracking-wider">
+                                    <th class="py-3 px-3 text-center w-12">Pos</th>
+                                    <th class="py-3 px-3">Team Name</th>
+                                    <th class="py-3 px-3 text-center w-14">GP</th>
+                                    <th class="py-3 px-3 text-center w-12">W</th>
+                                    <th class="py-3 px-3 text-center w-12">D</th>
+                                    <th class="py-3 px-3 text-center w-12">L</th>
+                                    <th class="py-3 px-3 text-center w-14">GF</th>
+                                    <th class="py-3 px-3 text-center w-14">GA</th>
+                                    <th class="py-3 px-3 text-center w-16 text-neon-cyan">GD</th>
+                                    <th class="py-3 px-3 text-center w-16 text-neon-yellow">PTS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wc-rankings-table-body" class="divide-y divide-gray-900 font-inter">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Match Log Feed -->
+                <div class="hud-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="border-b border-gray-800/80 pb-3 flex justify-between items-center">
+                        <h3 class="text-lg font-bold font-hud uppercase tracking-wide text-white"><i class="fa-solid fa-list-check text-neon-cyan mr-1.5"></i> Match History Ledger</h3>
+                        <span id="wc-history-count" class="text-[10px] font-hud bg-cyan-950/40 text-neon-cyan border border-cyan-500/20 px-2 py-0.5 rounded">0 MATCHES</span>
+                    </div>
+
+                    <!-- Scrollable timeline entries -->
+                    <div id="wc-match-history-container" class="max-h-[300px] overflow-y-auto bg-gray-950/70 rounded-xl p-3 border border-gray-800/80 flex flex-col gap-2 shadow-inner">
+                        <!-- Populated dynamically by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-gray-900 bg-gray-950 py-6 px-6 text-center text-xs text-gray-500 flex flex-col sm:flex-row justify-between items-center gap-2 max-w-7xl w-full mx-auto font-hud">
+        <p>&copy; 2026 GHOST COACH INTERACTIVE INC. ALL RIGHTS RESERVED.</p>
+        <p class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-neon-green"></span> SECURE SANDBOXED LOCAL STORAGE SYSTEM ACTIVE
+        </p>
+    </footer>
+
+    <!-- CLIPBOARD COPY SUCCESS TOAST ALERTS -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none">
+        <!-- Dyn toast items appended here -->
+    </div>
+
+    <!-- MAIN JAVASCRIPT CORE ENGINE -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --neon-green: #39ff14;
+  --neon-green-glow: rgba(57, 255, 20, 0.45);
+  --neon-cyan: #00f0ff;
+  --neon-cyan-glow: rgba(0, 240, 255, 0.45);
+  --neon-red: #ff0055;
+  --neon-red-glow: rgba(255, 0, 85, 0.45);
+  --neon-yellow: #ffdf00;
+  --neon-yellow-glow: rgba(255, 223, 0, 0.45);
+  --hud-bg: rgba(10, 15, 30, 0.75);
+  --hud-border: rgba(57, 255, 20, 0.15);
+  --hud-border-focus: rgba(57, 255, 20, 0.6);
+}
+
+body {
+  font-family: 'Rajdhani', 'Inter', sans-serif;
+  background-color: #030712;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(57, 255, 20, 0.03) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(17, 24, 39, 0.95) 0px, transparent 100%);
+  background-attachment: fixed;
+}
+
+.font-hud {
+  font-family: 'Orbitron', sans-serif;
+}
+
+.font-inter {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Glassmorphic Panel HUD styling */
+.hud-panel {
+  background: var(--hud-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--hud-border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hud-panel:hover {
+  border-color: rgba(57, 255, 20, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(57, 255, 20, 0.05);
+}
+
+.hud-panel-focus {
+  border: 1px solid var(--hud-border-focus);
+  box-shadow: 0 0 15px var(--neon-green-glow);
+}
+
+/* Glow Utilities */
+.text-neon-green {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.6);
+}
+
+.text-neon-cyan {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+}
+
+.text-neon-red {
+  color: var(--neon-red);
+  text-shadow: 0 0 10px rgba(255, 0, 85, 0.6);
+}
+
+.text-neon-yellow {
+  color: var(--neon-yellow);
+  text-shadow: 0 0 10px rgba(255, 223, 0, 0.6);
+}
+
+.bg-neon-green {
+  background-color: var(--neon-green);
+  box-shadow: 0 0 12px var(--neon-green-glow);
+}
+
+.border-neon-green {
+  border-color: var(--neon-green);
+}
+
+.border-neon-green-glow {
+  box-shadow: 0 0 8px var(--neon-green-glow);
+}
+
+/* Draggable Nodes on Pitch */
+.draggable-player {
+  transition: box-shadow 0.2s ease, transform 0.1s ease;
+  z-index: 10;
+}
+
+.draggable-player:hover {
+  box-shadow: 0 0 12px var(--neon-red-glow);
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.draggable-player:active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.15);
+  box-shadow: 0 0 20px var(--neon-cyan-glow);
+  border-color: var(--neon-cyan);
+  background-color: #ef4444; /* darker red when active */
+}
+
+/* Weakness Heatmap Grid overlay */
+.heatmap-overlay {
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  opacity: 0.7;
+}
+
+/* FIFA FUT Style Stats Card */
+.fut-card {
+  position: relative;
+  width: 280px;
+  height: 400px;
+  background: linear-gradient(135deg, #1f2937 0%, #111827 50%, #030712 100%);
+  border: 2px solid #d97706; /* gold default border */
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.8), 0 0 20px rgba(217, 119, 6, 0.2);
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.fut-card.tier-gold {
+  border-color: #fbbf24;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.8), 0 0 25px rgba(251, 191, 36, 0.25);
+}
+
+.fut-card.tier-diamond {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.8), 0 0 25px rgba(0, 240, 255, 0.35);
+}
+
+.fut-card.tier-ghost {
+  border-color: var(--neon-green);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.8), 0 0 30px rgba(57, 255, 20, 0.4);
+}
+
+.fut-card:hover {
+  transform: translateY(-8px) rotateY(5deg);
+}
+
+.fut-card-glow-layer {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(251,191,36,0.1) 0%, transparent 60%);
+  pointer-events: none;
+  animation: rotateGlow 12s linear infinite;
+}
+
+@keyframes rotateGlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Custom Webkit scrollbar for dark list views */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(3, 7, 18, 0.9);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(57, 255, 20, 0.2);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-green);
+}
+
+/* Toast alert notification styling */
+.toast-notification {
+  animation: slideInUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, fadeOut 0.4s ease 2.6s forwards;
+}
+
+@keyframes slideInUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Animation for leveling up badge */
+.levelup-animate {
+  animation: levelPulse 1.2s cubic-bezier(0.25, 0.8, 0.25, 1) infinite alternate;
+}
+
+@keyframes levelPulse {
+  0% { transform: scale(1); box-shadow: 0 0 5px rgba(57, 255, 20, 0.2); }
+  100% { transform: scale(1.1); box-shadow: 0 0 25px rgba(57, 255, 20, 0.8); }
+}
+
+/* Canvas drawing utilities */
+.telestrator-btn-active {
+  border-color: var(--neon-green) !important;
+  background-color: rgba(57, 255, 20, 0.15) !important;
+  color: var(--neon-green) !important;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+}
